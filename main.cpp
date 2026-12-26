@@ -22,9 +22,17 @@ int readInt(const char* prompt, int low, int high) {
 }
 
 void showTitle() {
-    cout << CYAN << "\n+------------------------------------------+\n"
-         << "|      EVENT-DRIVEN BANK SIMULATION        |\n"
-         << "+------------------------------------------+\n" << RESET;
+    cout << CYAN << "\n  ==========================================================\n"
+         << YELLOW
+         << "               ____      _    _   _ _  __\n"
+         << "              | __ )    / \\  | \\ | | |/ /\n"
+         << "              |  _ \\   / _ \\ |  \\| | ' / \n"
+         << "              | |_) | / ___ \\| |\\  | . \\ \n"
+         << "              |____/ /_/   \\_\\_| \\_|_|\\_\\\n\n"
+         << GREEN   << "              EVENT - DRIVEN  BANK  SIMULATION\n"
+         << MAGENTA << "          Priority Queue  |  Teller Queues  |  C++\n"
+         << CYAN    << "  ==========================================================\n"
+         << RESET;
 }
 
 void showHeading(const char* text) {
