@@ -14,15 +14,11 @@ A C++ console program that simulates a bank with several tellers. Each teller ha
 5. When a customer leaves, the next one in that line is served.
 
 ## Build and run
-    make
+    g++ -std=c++17 -o bank main.cpp
     ./bank
 
-Without make:
-
-    g++ -std=c++17 -o bank main.cpp Bank.cpp
-
 ## Statistics reported
-Average and maximum waiting time, customers who waited, average service time, and for each teller: customers served, utilization and longest line.
+Average and maximum waiting time, customers who waited, average service time, and for each teller: customers served, utilization and longest line. It can also show a table of all customers and compare the average wait for 1 to 10 tellers.
 
 ## Example (manual mode, 1 teller)
 Customers (arrival, service): (0, 5), (1, 3), (2, 2). Waiting times are 0, 4 and 6 minutes, so the average is 3.33.
