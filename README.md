@@ -13,8 +13,16 @@ A C++ console program that simulates a bank with several tellers. Each teller ha
 4. When service starts, a departure event is scheduled.
 5. When a customer leaves, the next one in that line is served.
 
+## Project files
+| File | Contents |
+|---|---|
+| `main.cpp` | Menu and input |
+| `Bank.h` | Bank class declaration |
+| `Bank.cpp` | Simulation logic and reports |
+| `DataStructures.h` | Queue and priority queue |
+
 ## Build and run
-    g++ -std=c++17 -o bank main.cpp
+    g++ -std=c++17 -o bank main.cpp Bank.cpp
     ./bank
 
 ## Statistics reported
