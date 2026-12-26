@@ -21,18 +21,42 @@ int readInt(const char* prompt, int low, int high) {
     }
 }
 
+// Waits for the given milliseconds (used for animation).
+void pause(int ms) {
+    clock_t end = clock() + ms * CLOCKS_PER_SEC / 1000;
+    while (clock() < end) {
+    }
+}
+
+void loading(const char* text) {
+    cout << GREEN << "\n" << text << " [" << flush;
+    for (int i = 0; i < 20; i++) {
+        cout << "#" << flush;
+        pause(40);
+    }
+    cout << "] Done!\n" << RESET;
+}
+
 void showTitle() {
-    cout << CYAN << "\n  ==========================================================\n"
-         << YELLOW
-         << "               ____      _    _   _ _  __\n"
-         << "              | __ )    / \\  | \\ | | |/ /\n"
-         << "              |  _ \\   / _ \\ |  \\| | ' / \n"
-         << "              | |_) | / ___ \\| |\\  | . \\ \n"
-         << "              |____/ /_/   \\_\\_| \\_|_|\\_\\\n\n"
-         << GREEN   << "              EVENT - DRIVEN  BANK  SIMULATION\n"
-         << MAGENTA << "          Priority Queue  |  Teller Queues  |  C++\n"
-         << CYAN    << "  ==========================================================\n"
-         << RESET;
+    cout << CYAN << "\n  ==========================================================\n" << flush;
+    pause(80);
+    cout << YELLOW << "               ____      _    _   _ _  __\n" << flush;
+    pause(80);
+    cout << YELLOW << "              | __ )    / \\  | \\ | | |/ /\n" << flush;
+    pause(80);
+    cout << YELLOW << "              |  _ \\   / _ \\ |  \\| | ' / \n" << flush;
+    pause(80);
+    cout << YELLOW << "              | |_) | / ___ \\| |\\  | . \\ \n" << flush;
+    pause(80);
+    cout << YELLOW << "              |____/ /_/   \\_\\_| \\_|_|\\_\\\n\n" << flush;
+    pause(80);
+    cout << GREEN << "              EVENT - DRIVEN  BANK  SIMULATION\n" << flush;
+    pause(80);
+    cout << MAGENTA << "          Priority Queue  |  Teller Queues  |  C++\n" << flush;
+    pause(80);
+    cout << CYAN << "  ==========================================================\n" << flush;
+    pause(80);
+    cout << RESET;
 }
 
 void showHeading(const char* text) {
@@ -70,24 +94,21 @@ void compareTellers(const vector<Request>& list) {
         Bank bank(t, false);
         for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
         bank.run();
-        double wait = bank.averageWait();
-        const char* color = wait <= 5 ? GREEN : (wait <= 15 ? YELLOW : RED);
-        cout << setw(7) << t << color << setw(20) << fixed << setprecision(2)
-             << wait << RESET << '\n';
+        cout << setw(7) << t << setw(20) << fixed << setprecision(2)
+             << bank.averageWait() << '\n';
     }
 }
 
-void runSimulation() {
-    showHeading("New Simulation");
-    cout << GREEN << "1. Random customers\n2. Enter customers manually\n" << RESET;
-    int mode = readInt("Choice: ", 1, 2);
+void runSimulation(int mode) {
     int tellerCount = readInt("Number of tellers (1-20): ", 1, 20);
     int customerCount = readInt("Number of customers (1-1000): ", 1, 1000);
     bool log = readInt("Show event log? (1 = yes, 0 = no): ", 0, 1) == 1;
 
-    vector<Request> list = mode == 1 ? randomCustomers(customerCount)
-                                     : manualCustomers(customerCount);
+    vector<Request> list;
+    if (mode == 1) list = randomCustomers(customerCount);
+    else list = manualCustomers(customerCount);
 
+    loading("Simulating");
     Bank bank(tellerCount, log);
     for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
     if (log) showHeading("Event Log");
@@ -104,9 +125,14 @@ int main() {
     system("");   // turns on colors in the Windows terminal
     srand(static_cast<unsigned>(time(nullptr)));
     showTitle();
-    do {
-        runSimulation();
-    } while (readInt("\nRun another simulation? (1 = yes, 0 = no): ", 0, 1) == 1);
+    while (true) {
+        showHeading("Main Menu");
+        cout << GREEN << "1. Random customers\n2. Enter customers manually\n"
+             << RED << "3. Exit\n" << RESET;
+        int mode = readInt("Choice: ", 1, 3);
+        if (mode == 3) break;
+        runSimulation(mode);
+    }
     cout << GREEN << "Goodbye!\n" << RESET;
     return 0;
 }

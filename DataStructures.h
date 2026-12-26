@@ -1,4 +1,4 @@
-// Waiting line (linked list queue) and event queue (min-heap).
+// Waiting line (linked list queue) and event queue (priority queue).
 #ifndef DATASTRUCTURES_H
 #define DATASTRUCTURES_H
 
@@ -52,11 +52,11 @@ struct Event {
     int teller;   // used only for departures
 };
 
-// Priority queue of events, implemented as a binary min-heap.
-// Earlier time comes first. At the same time, departures come before
-// arrivals so that a teller is freed before the next customer chooses.
+// Priority queue of events, kept simple: events are stored in a list and
+// pop() searches for the earliest one.
+// At the same time, departures come before arrivals.
 class EventQueue {
-    std::vector<Event> heap;
+    std::vector<Event> list;
 
     static bool before(const Event& a, const Event& b) {
         if (a.time != b.time) return a.time < b.time;
@@ -64,40 +64,20 @@ class EventQueue {
         return a.customer < b.customer;
     }
 
-    void swapAt(int i, int j) {
-        Event temp = heap[i];
-        heap[i] = heap[j];
-        heap[j] = temp;
-    }
-
 public:
-    bool isEmpty() const { return heap.empty(); }
+    bool isEmpty() const { return list.empty(); }
 
-    void push(const Event& e) {
-        heap.push_back(e);
-        int i = static_cast<int>(heap.size()) - 1;
-        while (i > 0 && before(heap[i], heap[(i - 1) / 2])) {
-            swapAt(i, (i - 1) / 2);
-            i = (i - 1) / 2;
-        }
-    }
+    void push(const Event& e) { list.push_back(e); }
 
     // Call only when the queue is not empty.
     Event pop() {
-        Event top = heap[0];
-        heap[0] = heap.back();
-        heap.pop_back();
-        int n = static_cast<int>(heap.size());
-        int i = 0;
-        while (true) {
-            int left = 2 * i + 1, right = 2 * i + 2, best = i;
-            if (left < n && before(heap[left], heap[best])) best = left;
-            if (right < n && before(heap[right], heap[best])) best = right;
-            if (best == i) break;
-            swapAt(i, best);
-            i = best;
+        int best = 0;
+        for (int i = 1; i < static_cast<int>(list.size()); i++) {
+            if (before(list[i], list[best])) best = i;
         }
-        return top;
+        Event result = list[best];
+        list.erase(list.begin() + best);
+        return result;
     }
 };
 

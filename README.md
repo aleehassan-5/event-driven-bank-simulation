@@ -3,7 +3,7 @@
 A C++ console program that simulates a bank with several tellers. Each teller has a separate line.
 
 ## Data structures
-- **Priority queue (binary min-heap):** holds arrival and departure events in time order.
+- **Priority queue (simple list, earliest event is searched):** holds arrival and departure events in time order.
 - **Queues (linked list):** one waiting line per teller.
 
 ## OOP concepts
@@ -37,4 +37,4 @@ Average and maximum waiting time, customers who waited, average service time, an
 Customers (arrival, service): (0, 5), (1, 3), (2, 2). Waiting times are 0, 4 and 6 minutes, so the average is 3.33.
 
 ## Complexity
-Adding or removing an event is O(log n). Adding or removing from a line is O(1). Choosing a line is O(t) for t tellers.
+Adding an event is O(1) and removing the earliest is O(n). Adding or removing from a line is O(1). Choosing a line is O(t) for t tellers.
