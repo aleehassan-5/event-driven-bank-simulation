@@ -4,11 +4,39 @@
 
 using namespace std;
 
-Bank::Bank(int tellerCount, bool log) : tellers(tellerCount), showLog(log) {}
+void Customer::display() const {
+    cout << setw(8) << id << setw(9) << arrival << setw(9) << service
+         << setw(7) << start << setw(6) << getWait() << setw(7) << getLeaveTime() << '\n';
+}
+
+void Teller::join(int customer) {
+    line.enqueue(customer);
+    if (line.size() > longestLine) longestLine = line.size();
+}
+
+void Teller::serve(int customer, int duration) {
+    current = customer;
+    busyTime += duration;
+}
+
+void Teller::finish() {
+    served++;
+    current = -1;
+}
+
+void Teller::display() const {
+    cout << setw(6) << id << setw(8) << served << setw(11) << busyTime
+         << setw(12) << fixed << setprecision(2) << 100.0 * busyTime / closing << '%'
+         << setw(14) << longestLine << '\n';
+}
+
+Bank::Bank(int tellerCount, bool log) : tellers(tellerCount), showLog(log) {
+    for (int i = 0; i < tellerCount; i++) tellers[i].setId(i + 1);
+}
 
 void Bank::addCustomer(int arrival, int service) {
     int id = static_cast<int>(customers.size());
-    customers.push_back({arrival, service, 0});
+    customers.push_back(Customer(id + 1, arrival, service));
     events.push({arrival, ARRIVAL, id, -1});
 }
 
@@ -16,7 +44,7 @@ void Bank::addCustomer(int arrival, int service) {
 int Bank::shortestLine() const {
     int best = 0, bestLoad = -1;
     for (int i = 0; i < static_cast<int>(tellers.size()); i++) {
-        int load = tellers[i].line.size() + (tellers[i].current != -1 ? 1 : 0);
+        int load = tellers[i].load();
         if (bestLoad == -1 || load < bestLoad) {
             best = i;
             bestLoad = load;
@@ -26,10 +54,9 @@ int Bank::shortestLine() const {
 }
 
 void Bank::startService(int t, int c, int time) {
-    tellers[t].current = c;
-    tellers[t].busyTime += customers[c].service;
-    customers[c].start = time;
-    events.push({time + customers[c].service, DEPARTURE, c, t});
+    tellers[t].serve(c, customers[c].getService());
+    customers[c].setStart(time);
+    events.push({time + customers[c].getService(), DEPARTURE, c, t});
     if (showLog)
         cout << GREEN << "[t=" << time << "] Teller " << t + 1 << " starts customer " << c + 1 << RESET << '\n';
 }
@@ -39,23 +66,17 @@ void Bank::handleArrival(const Event& e) {
     if (showLog)
         cout << YELLOW << "[t=" << e.time << "] Customer " << e.customer + 1
              << " arrives, goes to teller " << t + 1 << RESET << '\n';
-    if (tellers[t].current == -1) {
-        startService(t, e.customer, e.time);
-    } else {
-        tellers[t].line.enqueue(e.customer);
-        if (tellers[t].line.size() > tellers[t].longestLine)
-            tellers[t].longestLine = tellers[t].line.size();
-    }
+    if (tellers[t].isFree()) startService(t, e.customer, e.time);
+    else tellers[t].join(e.customer);
 }
 
 void Bank::handleDeparture(const Event& e) {
     Teller& teller = tellers[e.teller];
-    teller.served++;
-    teller.current = -1;
+    teller.finish();
     if (showLog)
         cout << RED << "[t=" << e.time << "] Customer " << e.customer + 1 << " leaves" << RESET << '\n';
-    if (!teller.line.isEmpty())
-        startService(e.teller, teller.line.dequeue(), e.time);
+    if (teller.hasWaiting())
+        startService(e.teller, teller.nextCustomer(), e.time);
 }
 
 void Bank::run() {
@@ -66,7 +87,7 @@ void Bank::run() {
     }
 }
 
-void Bank::printReport() const {
+void Bank::printReport() {
     if (customers.empty()) {
         cout << "No customers.\n";
         return;
@@ -74,12 +95,12 @@ void Bank::printReport() const {
     long long totalWait = 0, totalService = 0;
     int maxWait = 0, waited = 0, closing = 0;
     for (const Customer& c : customers) {
-        int wait = c.start - c.arrival;
+        int wait = c.getWait();
         totalWait += wait;
-        totalService += c.service;
+        totalService += c.getService();
         if (wait > 0) waited++;
         if (wait > maxWait) maxWait = wait;
-        if (c.start + c.service > closing) closing = c.start + c.service;
+        if (c.getLeaveTime() > closing) closing = c.getLeaveTime();
     }
     double n = static_cast<double>(customers.size());
 
@@ -92,26 +113,23 @@ void Bank::printReport() const {
          << "Customers who waited  : " << waited << '\n'
          << "Average service time  : " << totalService / n << " min\n\n"
          << CYAN << "Teller  Served  Busy(min)  Utilization  Longest line\n" << RESET;
-    for (size_t i = 0; i < tellers.size(); i++) {
-        const Teller& t = tellers[i];
-        cout << setw(6) << i + 1 << setw(8) << t.served << setw(11) << t.busyTime
-             << setw(12) << 100.0 * t.busyTime / closing << '%'
-             << setw(14) << t.longestLine << '\n';
+    for (Teller& t : tellers) {
+        t.setClosing(closing);
+        const Person& person = t;   // polymorphism: calls Teller::display
+        person.display();
     }
 }
 
 void Bank::printCustomers() const {
     cout << CYAN << "\nCustomer  Arrival  Service  Start  Wait  Leave\n" << RESET;
-    for (size_t i = 0; i < customers.size(); i++) {
-        const Customer& c = customers[i];
-        cout << setw(8) << i + 1 << setw(9) << c.arrival << setw(9) << c.service
-             << setw(7) << c.start << setw(6) << c.start - c.arrival
-             << setw(7) << c.start + c.service << '\n';
+    for (const Customer& c : customers) {
+        const Person& person = c;   // polymorphism: calls Customer::display
+        person.display();
     }
 }
 
 double Bank::averageWait() const {
     long long total = 0;
-    for (const Customer& c : customers) total += c.start - c.arrival;
+    for (const Customer& c : customers) total += c.getWait();
     return customers.empty() ? 0 : static_cast<double>(total) / customers.size();
 }

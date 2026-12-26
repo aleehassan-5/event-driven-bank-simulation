@@ -8,11 +8,11 @@
 using namespace std;
 
 // Runs the same customers with different teller counts.
-void compareTellers(const vector<Customer>& list) {
+void compareTellers(const vector<Request>& list) {
     cout << CYAN << "\nTellers  Average wait (min)\n" << RESET;
     for (int t = 1; t <= 10; t++) {
         Bank bank(t, false);
-        for (const Customer& c : list) bank.addCustomer(c.arrival, c.service);
+        for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
         bank.run();
         cout << setw(7) << t << setw(20) << fixed << setprecision(2)
              << bank.averageWait() << '\n';
@@ -43,7 +43,7 @@ int main() {
     bool log = readInt("Show event log? (1 = yes, 0 = no): ", 0, 1) == 1;
 
     Bank bank(tellerCount, log);
-    vector<Customer> list;
+    vector<Request> list;
 
     if (mode == 1) {
         int maxGap = readInt("Max minutes between arrivals (0-60): ", 0, 60);
@@ -52,18 +52,18 @@ int main() {
         int arrival = 0;
         for (int i = 0; i < customerCount; i++) {
             arrival += rand() % (maxGap + 1);
-            list.push_back({arrival, 1 + rand() % maxService, 0});
+            list.push_back({arrival, 1 + rand() % maxService});
         }
     } else {
         for (int i = 0; i < customerCount; i++) {
             cout << "Customer " << i + 1 << '\n';
             int arrival = readInt("  Arrival time (minute): ", 0, 100000);
             int service = readInt("  Service time (minutes): ", 1, 1000);
-            list.push_back({arrival, service, 0});
+            list.push_back({arrival, service});
         }
     }
 
-    for (const Customer& c : list) bank.addCustomer(c.arrival, c.service);
+    for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
     bank.run();
     bank.printReport();
 

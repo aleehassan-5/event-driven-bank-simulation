@@ -6,6 +6,12 @@ A C++ console program that simulates a bank with several tellers. Each teller ha
 - **Priority queue (binary min-heap):** holds arrival and departure events in time order.
 - **Queues (linked list):** one waiting line per teller.
 
+## OOP concepts
+- **Encapsulation:** data is private and used through member functions.
+- **Abstraction:** `Person` is an abstract class.
+- **Inheritance:** `Customer` and `Teller` are derived from `Person`.
+- **Polymorphism:** `display()` is virtual and overridden in both.
+
 ## How it works
 1. All arrivals are placed in the event queue.
 2. The earliest event is taken out and processed; time jumps straight to it.
