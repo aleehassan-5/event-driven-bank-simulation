@@ -3,15 +3,13 @@
 #include <ctime>
 #include <iomanip>
 #include <iostream>
-#include <limits>
-#include <vector>
 #include "Bank.h"
 
 using namespace std;
 
 // Runs the same customers with different teller counts.
 void compareTellers(const vector<Customer>& list) {
-    cout << "\nTellers  Average wait (min)\n";
+    cout << CYAN << "\nTellers  Average wait (min)\n" << RESET;
     for (int t = 1; t <= 10; t++) {
         Bank bank(t, false);
         for (const Customer& c : list) bank.addCustomer(c.arrival, c.service);
@@ -28,14 +26,15 @@ int readInt(const char* prompt, int low, int high) {
         cout << prompt;
         if (cin >> value && value >= low && value <= high) return value;
         if (cin.eof()) exit(0);
-        cout << "Please enter a number from " << low << " to " << high << ".\n";
+        cout << RED << "Please enter a number from " << low << " to " << high << "." << RESET << '\n';
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cin.ignore(1000, '\n');
     }
 }
 
 int main() {
-    cout << "===== Event-Driven Bank Simulation =====\n"
+    system("");   // turns on colors in the Windows terminal
+    cout << CYAN << "===== Event-Driven Bank Simulation =====\n" << RESET
          << "1. Random customers\n"
          << "2. Enter customers manually\n";
     int mode = readInt("Choice: ", 1, 2);

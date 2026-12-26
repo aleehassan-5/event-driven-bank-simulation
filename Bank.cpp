@@ -31,14 +31,14 @@ void Bank::startService(int t, int c, int time) {
     customers[c].start = time;
     events.push({time + customers[c].service, DEPARTURE, c, t});
     if (showLog)
-        cout << "[t=" << time << "] Teller " << t + 1 << " starts customer " << c + 1 << '\n';
+        cout << GREEN << "[t=" << time << "] Teller " << t + 1 << " starts customer " << c + 1 << RESET << '\n';
 }
 
 void Bank::handleArrival(const Event& e) {
     int t = shortestLine();
     if (showLog)
-        cout << "[t=" << e.time << "] Customer " << e.customer + 1
-             << " arrives, goes to teller " << t + 1 << '\n';
+        cout << YELLOW << "[t=" << e.time << "] Customer " << e.customer + 1
+             << " arrives, goes to teller " << t + 1 << RESET << '\n';
     if (tellers[t].current == -1) {
         startService(t, e.customer, e.time);
     } else {
@@ -53,7 +53,7 @@ void Bank::handleDeparture(const Event& e) {
     teller.served++;
     teller.current = -1;
     if (showLog)
-        cout << "[t=" << e.time << "] Customer " << e.customer + 1 << " leaves\n";
+        cout << RED << "[t=" << e.time << "] Customer " << e.customer + 1 << " leaves" << RESET << '\n';
     if (!teller.line.isEmpty())
         startService(e.teller, teller.line.dequeue(), e.time);
 }
@@ -84,14 +84,14 @@ void Bank::printReport() const {
     double n = static_cast<double>(customers.size());
 
     cout << fixed << setprecision(2)
-         << "\n===== Simulation Report =====\n"
+         << CYAN << "\n===== Simulation Report =====\n" << RESET
          << "Customers served      : " << customers.size() << '\n'
          << "Last customer left at : " << closing << " min\n"
          << "Average waiting time  : " << totalWait / n << " min\n"
          << "Maximum waiting time  : " << maxWait << " min\n"
          << "Customers who waited  : " << waited << '\n'
          << "Average service time  : " << totalService / n << " min\n\n"
-         << "Teller  Served  Busy(min)  Utilization  Longest line\n";
+         << CYAN << "Teller  Served  Busy(min)  Utilization  Longest line\n" << RESET;
     for (size_t i = 0; i < tellers.size(); i++) {
         const Teller& t = tellers[i];
         cout << setw(6) << i + 1 << setw(8) << t.served << setw(11) << t.busyTime
@@ -101,7 +101,7 @@ void Bank::printReport() const {
 }
 
 void Bank::printCustomers() const {
-    cout << "\nCustomer  Arrival  Service  Start  Wait  Leave\n";
+    cout << CYAN << "\nCustomer  Arrival  Service  Start  Wait  Leave\n" << RESET;
     for (size_t i = 0; i < customers.size(); i++) {
         const Customer& c = customers[i];
         cout << setw(8) << i + 1 << setw(9) << c.arrival << setw(9) << c.service

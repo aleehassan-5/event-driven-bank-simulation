@@ -1,8 +1,14 @@
 #ifndef BANK_H
 #define BANK_H
 
-#include <vector>
-#include "DataStructures.h"
+#include "DataStructures.h"   // also brings in <vector>
+
+// Terminal color codes
+#define RESET  "\033[0m"
+#define RED    "\033[91m"
+#define GREEN  "\033[92m"
+#define YELLOW "\033[93m"
+#define CYAN   "\033[96m"
 
 struct Customer {
     int arrival;
