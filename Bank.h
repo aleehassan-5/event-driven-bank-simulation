@@ -3,6 +3,7 @@
 
 #include <iomanip>
 #include <iostream>
+#include <vector>
 #include "DataStructures.h"   // also brings in <vector>
 
 // Terminal color codes
@@ -11,6 +12,8 @@
 #define GREEN  "\033[92m"
 #define YELLOW "\033[93m"
 #define CYAN   "\033[96m"
+#define BLUE   "\033[94m"
+#define MAGENTA "\033[95m"
 
 // Base class (abstraction): anything in the bank that has an id and can be shown.
 class Person {
@@ -191,12 +194,12 @@ void Bank::printReport() {
 
     cout << fixed << setprecision(2)
          << CYAN << "\n===== Simulation Report =====\n" << RESET
-         << "Customers served      : " << customers.size() << '\n'
-         << "Last customer left at : " << closing << " min\n"
-         << "Average waiting time  : " << totalWait / n << " min\n"
-         << "Maximum waiting time  : " << maxWait << " min\n"
-         << "Customers who waited  : " << waited << '\n'
-         << "Average service time  : " << totalService / n << " min\n\n"
+         << "Customers served      : " << GREEN << customers.size() << '\n' << RESET
+         << "Last customer left at : " << GREEN << closing << " min\n" << RESET
+         << "Average waiting time  : " << GREEN << totalWait / n << " min\n" << RESET
+         << "Maximum waiting time  : " << GREEN << maxWait << " min\n" << RESET
+         << "Customers who waited  : " << GREEN << waited << '\n' << RESET
+         << "Average service time  : " << GREEN << totalService / n << " min\n\n" << RESET
          << CYAN << "Teller  Served  Busy(min)  Utilization  Longest line\n" << RESET;
     for (Teller& t : tellers) {
         t.setClosing(closing);

@@ -3,27 +3,16 @@
 #include <ctime>
 #include <iomanip>
 #include <iostream>
+#include <vector>
 #include "Bank.h"
 
 using namespace std;
-
-// Runs the same customers with different teller counts.
-void compareTellers(const vector<Request>& list) {
-    cout << CYAN << "\nTellers  Average wait (min)\n" << RESET;
-    for (int t = 1; t <= 10; t++) {
-        Bank bank(t, false);
-        for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
-        bank.run();
-        cout << setw(7) << t << setw(20) << fixed << setprecision(2)
-             << bank.averageWait() << '\n';
-    }
-}
 
 // Keeps asking until the user enters a number in the given range.
 int readInt(const char* prompt, int low, int high) {
     int value;
     while (true) {
-        cout << prompt;
+        cout << YELLOW << prompt << RESET;
         if (cin >> value && value >= low && value <= high) return value;
         if (cin.eof()) exit(0);
         cout << RED << "Please enter a number from " << low << " to " << high << "." << RESET << '\n';
@@ -32,38 +21,68 @@ int readInt(const char* prompt, int low, int high) {
     }
 }
 
-int main() {
-    system("");   // turns on colors in the Windows terminal
-    cout << CYAN << "===== Event-Driven Bank Simulation =====\n" << RESET
-         << "1. Random customers\n"
-         << "2. Enter customers manually\n";
+void showTitle() {
+    cout << CYAN << "\n+------------------------------------------+\n"
+         << "|      EVENT-DRIVEN BANK SIMULATION        |\n"
+         << "+------------------------------------------+\n" << RESET;
+}
+
+void showHeading(const char* text) {
+    cout << MAGENTA << "\n--- " << text << " ---\n" << RESET;
+}
+
+vector<Request> randomCustomers(int count) {
+    int maxGap = readInt("Max minutes between arrivals (0-60): ", 0, 60);
+    int maxService = readInt("Max service time in minutes (1-60): ", 1, 60);
+    vector<Request> list;
+    int arrival = 0;
+    for (int i = 0; i < count; i++) {
+        arrival += rand() % (maxGap + 1);
+        list.push_back({arrival, 1 + rand() % maxService});
+    }
+    return list;
+}
+
+vector<Request> manualCustomers(int count) {
+    vector<Request> list;
+    for (int i = 0; i < count; i++) {
+        cout << BLUE << "Customer " << i + 1 << RESET << '\n';
+        int arrival = readInt("  Arrival time (minute): ", 0, 100000);
+        int service = readInt("  Service time (minutes): ", 1, 1000);
+        list.push_back({arrival, service});
+    }
+    return list;
+}
+
+// Runs the same customers with different teller counts.
+void compareTellers(const vector<Request>& list) {
+    showHeading("Teller Comparison");
+    cout << CYAN << "Tellers  Average wait (min)\n" << RESET;
+    for (int t = 1; t <= 10; t++) {
+        Bank bank(t, false);
+        for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
+        bank.run();
+        double wait = bank.averageWait();
+        const char* color = wait <= 5 ? GREEN : (wait <= 15 ? YELLOW : RED);
+        cout << setw(7) << t << color << setw(20) << fixed << setprecision(2)
+             << wait << RESET << '\n';
+    }
+}
+
+void runSimulation() {
+    showHeading("New Simulation");
+    cout << GREEN << "1. Random customers\n2. Enter customers manually\n" << RESET;
     int mode = readInt("Choice: ", 1, 2);
     int tellerCount = readInt("Number of tellers (1-20): ", 1, 20);
     int customerCount = readInt("Number of customers (1-1000): ", 1, 1000);
     bool log = readInt("Show event log? (1 = yes, 0 = no): ", 0, 1) == 1;
 
+    vector<Request> list = mode == 1 ? randomCustomers(customerCount)
+                                     : manualCustomers(customerCount);
+
     Bank bank(tellerCount, log);
-    vector<Request> list;
-
-    if (mode == 1) {
-        int maxGap = readInt("Max minutes between arrivals (0-60): ", 0, 60);
-        int maxService = readInt("Max service time in minutes (1-60): ", 1, 60);
-        srand(static_cast<unsigned>(time(nullptr)));
-        int arrival = 0;
-        for (int i = 0; i < customerCount; i++) {
-            arrival += rand() % (maxGap + 1);
-            list.push_back({arrival, 1 + rand() % maxService});
-        }
-    } else {
-        for (int i = 0; i < customerCount; i++) {
-            cout << "Customer " << i + 1 << '\n';
-            int arrival = readInt("  Arrival time (minute): ", 0, 100000);
-            int service = readInt("  Service time (minutes): ", 1, 1000);
-            list.push_back({arrival, service});
-        }
-    }
-
     for (const Request& c : list) bank.addCustomer(c.arrival, c.service);
+    if (log) showHeading("Event Log");
     bank.run();
     bank.printReport();
 
@@ -71,5 +90,15 @@ int main() {
         bank.printCustomers();
     if (readInt("Compare 1 to 10 tellers? (1 = yes, 0 = no): ", 0, 1) == 1)
         compareTellers(list);
+}
+
+int main() {
+    system("");   // turns on colors in the Windows terminal
+    srand(static_cast<unsigned>(time(nullptr)));
+    showTitle();
+    do {
+        runSimulation();
+    } while (readInt("\nRun another simulation? (1 = yes, 0 = no): ", 0, 1) == 1);
+    cout << GREEN << "Goodbye!\n" << RESET;
     return 0;
 }
